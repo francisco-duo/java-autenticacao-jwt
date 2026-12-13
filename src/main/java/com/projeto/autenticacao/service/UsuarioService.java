@@ -6,6 +6,8 @@ import com.projeto.autenticacao.exception.EmailJaCadastradoException;
 import com.projeto.autenticacao.model.Usuario;
 import com.projeto.autenticacao.repository.UsuarioRepository;
 import com.projeto.autenticacao.security.Role;
+
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,9 +15,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class UsuarioService {
     
     private final UsuarioRepository repository;
+    private final PasswordEncoder passwordEncoder;
 
-    public UsuarioService(UsuarioRepository repository) {
+    public UsuarioService(UsuarioRepository repository, PasswordEncoder passwordEncoder) {
         this.repository = repository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Transactional 
@@ -31,7 +35,7 @@ public class UsuarioService {
 
         usuario.setNome(dto.nome());
         usuario.setEmail(dto.email());
-        usuario.setSenha(dto.senha());
+        usuario.setSenha(passwordEncoder.encode(dto.senha()));
         usuario.setRole(Role.USER);
         usuario.setAtivo(true);
 
