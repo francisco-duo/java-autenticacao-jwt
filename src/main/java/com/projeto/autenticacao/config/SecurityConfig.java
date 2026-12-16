@@ -1,5 +1,7 @@
 package com.projeto.autenticacao.config;
 
+import com.projeto.autenticacao.security.JwtAccessDeniedHandler;
+import com.projeto.autenticacao.security.JwtAuthenticationEntryPoint;
 import com.projeto.autenticacao.security.JwtAuthenticationFilter;
 
 import org.springframework.context.annotation.Bean;
@@ -15,52 +17,56 @@ import org.springframework.security.config.annotation.authentication.configurati
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 
-
-@Configuration 
-@EnableMethodSecurity  // Permite usar @PreAuthorize @PostAuthorize @Secured
+@Configuration
+@EnableMethodSecurity // Permite usar @PreAuthorize @PostAuthorize @Secured
 public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
+    private final JwtAuthenticationEntryPoint authenticationEntryPoint;
+    private final JwtAccessDeniedHandler accessDeniedHandler;
 
-    public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
+    public SecurityConfig(
+            JwtAuthenticationFilter jwtAuthenticationFilter,
+            JwtAuthenticationEntryPoint authenticationEntryPoint,
+            JwtAccessDeniedHandler accessDeniedHandler) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
+        this.authenticationEntryPoint = authenticationEntryPoint;
+        this.accessDeniedHandler = accessDeniedHandler;
     }
 
     // Define as regras de segurança
-    @Bean 
+    @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http
-            // Desabilita CSRF para nossa API.
-            .csrf(csrf -> csrf.disable())
-            // Não utiliza sessões HTTP
-            .sessionManagement(session ->
-                session.sessionCreationPolicy(
-                    SessionCreationPolicy.STATELESS
-                )
-            )
-            // Define as permissões das rotas
-            .authorizeHttpRequests(auth -> auth
-                // Cadastro de usuário é publico
-                .requestMatchers(
-                    HttpMethod.POST,
-                    "/usuarios"
-                ).permitAll()
+                // Desabilita CSRF para nossa API.
+                .csrf(csrf -> csrf.disable())
+                // Não utiliza sessões HTTP
+                .sessionManagement(session -> session.sessionCreationPolicy(
+                        SessionCreationPolicy.STATELESS))
+                // Define as permissões das rotas
+                .authorizeHttpRequests(auth -> auth
+                        // Cadastro de usuário é publico
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/usuarios")
+                        .permitAll()
 
-                // Login é público
-                .requestMatchers(
-                    HttpMethod.POST,
-                    "/auth/login"
-                ).permitAll()
+                        // Login é público
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/auth/login")
+                        .permitAll()
 
-                // Todas as outras rotas exigem autenticação
-                .anyRequest().authenticated()
-            )
+                        // Todas as outras rotas exigem autenticação
+                        .anyRequest().authenticated())
 
-            .addFilterBefore(
-                jwtAuthenticationFilter,
-                UsernamePasswordAuthenticationFilter.class
-            )
-            .build();
+                .exceptionHandling(exception -> exception
+                        .authenticationEntryPoint(authenticationEntryPoint)
+                        .accessDeniedHandler(accessDeniedHandler))
+                .addFilterBefore(
+                        jwtAuthenticationFilter,
+                        UsernamePasswordAuthenticationFilter.class)
+                .build();
     }
 
     // Disponibiliza o mecanismo de autenticação
