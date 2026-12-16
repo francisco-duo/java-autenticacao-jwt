@@ -3,6 +3,7 @@ package com.projeto.autenticacao.service;
 import com.projeto.autenticacao.dto.UsuarioRequestDTO;
 import com.projeto.autenticacao.dto.UsuarioResponseDTO;
 import com.projeto.autenticacao.exception.EmailJaCadastradoException;
+import com.projeto.autenticacao.exception.UsuarioNaoEncontradoException;
 import com.projeto.autenticacao.model.Usuario;
 import com.projeto.autenticacao.repository.UsuarioRepository;
 import com.projeto.autenticacao.security.Role;
@@ -22,7 +23,7 @@ public class UsuarioService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    @Transactional 
+    @Transactional  // garante que a alteração seja persistida ao finalizar a transação.
     public UsuarioResponseDTO cadastrar(UsuarioRequestDTO dto) {
 
         if (repository.existsByEmail(dto.email())) {
@@ -42,6 +43,32 @@ public class UsuarioService {
         Usuario usuarioSalvo = repository.save(usuario);
 
         return converterParaDTO(usuarioSalvo);
+    }
+
+    @Transactional
+    public UsuarioResponseDTO desativar(Long id) {
+
+        Usuario usuario = repository.findById(id)
+            .orElseThrow(() ->
+                new UsuarioNaoEncontradoException("Usuário não encontrado.")
+        );
+
+        usuario.setAtivo(false);
+
+        return converterParaDTO(usuario);
+    }
+
+    @Transactional
+    public UsuarioResponseDTO ativar(Long id) {
+
+        Usuario usuario = repository.findById(id)
+            .orElseThrow(() ->
+                new UsuarioNaoEncontradoException("Usuário não encontrado.")
+        );
+
+        usuario.setAtivo(true);
+
+        return converterParaDTO(usuario);
     }
 
     private UsuarioResponseDTO converterParaDTO(Usuario usuario) {
