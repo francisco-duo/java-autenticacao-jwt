@@ -46,7 +46,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     ) throws ServletException, IOException {
 
         // Lendo o cabeçalho Authorization
-        final String authorizationHeader = request.getHeader("Authorizaztion");
+        final String authorizationHeader = request.getHeader("Authorization");
 
         // Se não existir Authorization ou não começar com Bearer,
         // continua a cadeia sem autentica ninguém.
