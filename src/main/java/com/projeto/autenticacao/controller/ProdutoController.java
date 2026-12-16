@@ -5,6 +5,7 @@ import com.projeto.autenticacao.dto.ProdutoResponseDTO;
 import com.projeto.autenticacao.service.ProdutoService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -21,6 +22,7 @@ public class ProdutoController {
 
     @PostMapping
     @ResponseStatus (HttpStatus.CREATED)
+    @PreAuthorize("hasAnyRole('ADMIN', 'GERENTE')")
     public ProdutoResponseDTO cadastrar(
         @Valid @RequestBody ProdutoRequestDTO dto
     ) {
@@ -38,6 +40,7 @@ public class ProdutoController {
     }
 
     @PutMapping ("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'GERENTE')")
     public ProdutoResponseDTO atualizar(
         @PathVariable Long id,
         @Valid @RequestBody ProdutoRequestDTO dto
@@ -47,6 +50,7 @@ public class ProdutoController {
 
     @DeleteMapping ("/{id}")
     @ResponseStatus (HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasRole('ADMIN')")
     public void deletar(@PathVariable Long id) {
         service.deletar(id);
     }

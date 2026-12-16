@@ -6,6 +6,7 @@ import com.projeto.autenticacao.exception.ProdutoNaoEncontradoException;
 import com.projeto.autenticacao.model.Produto;
 import com.projeto.autenticacao.repository.ProdutoRepository;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -51,6 +52,7 @@ public class ProdutoService {
     }
 
     @Transactional
+    @PreAuthorize("hasAnyRole('ADMIN', 'GERENTE')")
     public ProdutoResponseDTO atualizar(Long id, ProdutoRequestDTO dto) {
 
         Produto produto = buscarEntidade(id);
@@ -66,6 +68,7 @@ public class ProdutoService {
     }
 
     @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
     public void deletar(Long id) {
 
         Produto produto = buscarEntidade(id);
