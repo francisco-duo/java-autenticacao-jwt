@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
 import java.util.Date;
+import java.util.UUID;
 
 @Service
 public class JwtService {
@@ -42,6 +43,7 @@ public class JwtService {
 
         // Construção do jwt
         return Jwts.builder()
+            .id(UUID.randomUUID().toString())   // Identificador único do JWT
             .subject(userDetails.getUsername()) // Identifica o usuário
             .issuedAt(agora)                    // Registra quando o token foi emitido
             .expiration(expiracao)              // Define quando o token expira
@@ -87,5 +89,13 @@ public class JwtService {
             .build()
             .parseSignedClaims(token)
             .getPayload();
+    }
+
+    public String extractJti(String token) {
+        return extractAllClaims(token).getId();
+    }
+
+    public Date extractExpiration(String token) {
+        return extractAllClaims(token).getExpiration();
     }
 }

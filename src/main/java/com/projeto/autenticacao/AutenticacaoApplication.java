@@ -2,8 +2,10 @@ package com.projeto.autenticacao;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
 @SpringBootApplication
+@EnableScheduling  // Agendador do Spring.
 public class AutenticacaoApplication {
 
 	public static void main(String[] args) {

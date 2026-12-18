@@ -14,6 +14,8 @@ import org.springframework.security.web.authentication.WebAuthenticationDetailsS
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+import com.projeto.autenticacao.service.RevogacaoTokenService;
+
 import java.io.IOException;
 
 @Component
@@ -29,13 +31,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
      */
     private final JwtService jwtService;
     private final UserDetailsService userDetailsService;
+    private final RevogacaoTokenService revogacaoTokenService;
 
     public JwtAuthenticationFilter(
             JwtService jwtService,
-            UserDetailsService userDetailsService) {
+            UserDetailsService userDetailsService,
+            RevogacaoTokenService revogacaoTokenService) {
 
         this.jwtService = jwtService;
         this.userDetailsService = userDetailsService;
+        this.revogacaoTokenService = revogacaoTokenService;
     }
 
     @Override
@@ -57,12 +62,18 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         // Extrai o token
         final String token = authorizationHeader.substring(7);
-
         final String email;
+        final String jti;
 
         try {
             email = jwtService.extractUsername(token);
+            jti = jwtService.extractJti(token);
         } catch (RuntimeException exception) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
+        if (revogacaoTokenService.estaRevogado(jti)) {
             filterChain.doFilter(request, response);
             return;
         }
