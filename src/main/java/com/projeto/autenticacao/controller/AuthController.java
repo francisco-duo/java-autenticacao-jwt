@@ -2,7 +2,9 @@ package com.projeto.autenticacao.controller;
 
 import com.projeto.autenticacao.dto.LoginRequestDTO;
 import com.projeto.autenticacao.dto.LoginResponseDTO;
+import com.projeto.autenticacao.dto.RefreshTokenRequestDTO;
 import com.projeto.autenticacao.service.AuthService;
+import com.projeto.autenticacao.service.RefreshTokenService;
 import com.projeto.autenticacao.service.RevogacaoTokenService;
 
 import jakarta.validation.Valid;
@@ -17,13 +19,16 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/auth")
 public class AuthController {
-    
+
     private final AuthService authService;
     private final RevogacaoTokenService revogacaoTokenService;
+    private final RefreshTokenService refreshTokenService;
 
-    public AuthController(AuthService authService, RevogacaoTokenService revogacaoTokenService) {
+    public AuthController(AuthService authService, RevogacaoTokenService revogacaoTokenService,
+            RefreshTokenService refreshTokenService) {
         this.authService = authService;
         this.revogacaoTokenService = revogacaoTokenService;
+        this.refreshTokenService = refreshTokenService;
     }
 
     @PostMapping("/login")
@@ -34,14 +39,22 @@ public class AuthController {
 
     @PostMapping("/logout")
     public ResponseEntity<Map<String, String>> logout(
-        @RequestHeader(HttpHeaders.AUTHORIZATION) String autorization) {
-            
-            String token = autorization.substring(7);
+            @RequestHeader(HttpHeaders.AUTHORIZATION) String authorization,
+            @Valid @RequestBody RefreshTokenRequestDTO dto) {
 
-            revogacaoTokenService.revogarToken(token);
+        String accessToken = authorization.substring(7);
 
-            return ResponseEntity.ok(
-                Map.of("mensagem", "Logout realizado com sucesso.")
-            );
-        }
+        revogacaoTokenService.revogarToken(accessToken);
+
+        refreshTokenService.revogar(dto.refreshToken());
+
+        return ResponseEntity.ok(
+                Map.of("mensagem", "Logout realizado com sucesso."));
+    }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<LoginResponseDTO> renovarToken(@Valid @RequestBody RefreshTokenRequestDTO dto) {
+        return ResponseEntity.ok(
+                authService.renovarAccessToken(dto.refreshToken()));
+    }
 }

@@ -1,7 +1,7 @@
 package com.projeto.autenticacao.security;
 
 import com.projeto.autenticacao.dto.ErroResponseDTO;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;

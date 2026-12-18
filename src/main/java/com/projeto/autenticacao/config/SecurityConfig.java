@@ -46,17 +46,14 @@ public class SecurityConfig {
                 // Define as permissões das rotas
                 .authorizeHttpRequests(auth -> auth
                         // Cadastro de usuário é publico
-                        .requestMatchers(
-                                HttpMethod.POST,
-                                "/usuarios")
-                        .permitAll()
-
+                        .requestMatchers(HttpMethod.POST, "/usuarios").permitAll()
                         // Login é público
-                        .requestMatchers(
-                                HttpMethod.POST,
-                                "/auth/login")
-                        .permitAll()
-
+                        .requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
+                        // Atualizar o AccessToken
+                        .requestMatchers(HttpMethod.POST, "/auth/refresh").permitAll()
+                        // Página de erro do Spring: sem isso, qualquer erro (400, 404, 500)
+                        // vira 401 ao ser encaminhado para /error
+                        .requestMatchers("/error").permitAll()
                         // Todas as outras rotas exigem autenticação
                         .anyRequest().authenticated())
 
